@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue 2 & Vue Tracking System Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .architecture-container {
+            width: 800px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 2px solid #e1e5e9;
+        }
+
+        .layer {
+            border-bottom: 2px solid #e1e5e9;
+            position: relative;
+        }
+
+        .layer:last-child {
+            border-bottom: none;
+        }
+
+        .layer-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 20px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .layer-content {
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: stretch;
+        }
+
+        .module {
+            background: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 16px;
+            flex: 1;
+            min-width: 200px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .module:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border-color: #6c757d;
+        }
+
+        .module-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #343a40;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .module-subtitle {
+            font-size: 13px;
+            color: #495057;
+            text-align: center;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .module-features {
+            list-style: none;
+            margin-top: 8px;
+        }
+
+        .module-features li {
+            font-size: 13px;
+            color: #495057;
+            margin: 4px 0;
+            padding-left: 16px;
+            position: relative;
+            font-weight: 500;
+        }
+
+        .module-features li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #007bff;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        /* Core Management Layer Special Styling */
+        .core-management {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .core-container {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 8px 0;
+            width: 100%;
+        }
+
+        .core-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #343a40;
+            margin-bottom: 12px;
+        }
+
+        .core-modules {
+            display: flex;
+            gap: 8px;
+            justify-content: space-between;
+        }
+
+        .core-module {
+            background: linear-gradient(145deg, #e3f2fd 0%, #bbdefb 100%);
+            border: 1px solid #90caf9;
+            border-radius: 6px;
+            padding: 12px;
+            flex: 1;
+            text-align: center;
+        }
+
+        .core-module-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1976d2;
+            margin-bottom: 4px;
+        }
+
+        .core-module-subtitle {
+            font-size: 11px;
+            color: #495057;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        /* Application Layer */
+        .app-layer .layer-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        /* Event Listeners Layer */
+        .event-layer .layer-header {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        /* Browser APIs Layer */
+        .browser-layer .layer-header {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .browser-layer .module {
+            background: linear-gradient(145deg, #fff3e0 0%, #ffe0b2 100%);
+            border-color: #ffcc02;
+        }
+
+        .event-layer .module {
+            background: linear-gradient(145deg, #e8f5e8 0%, #c8e6c9 100%);
+            border-color: #4caf50;
+        }
+
+        /* Event Listeners Layer 2x2 Grid */
+        .event-layer .layer-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 12px;
+            padding: 20px;
+        }
+
+        .event-layer .module {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="architecture-container">
+        <!-- Application Layer -->
+        <div class="layer app-layer">
+            <div class="layer-header">Vue 2 & Vue 3 Application Layer</div>
+            <div class="layer-content">
+                <div class="module">
+                    <div class="module-title">Vue Plugin</div>
+                    <ul class="module-features">
+                        <li>TrackingPlugin</li>
+                        <li>Global Install</li>
+                    </ul>
+                </div>
+                <div class="module">
+                    <div class="module-title">Composition API</div>
+                    <ul class="module-features">
+                        <li>useTracking()</li>
+                        <li>useTrackingEvents</li>
+                    </ul>
+                </div>
+                <div class="module">
+                    <div class="module-title">Mixin Support</div>
+                    <ul class="module-features">
+                        <li>TrackingMixin</li>
+                        <li>Legacy Support</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Core Management Layer -->
+        <div class="layer core-management">
+            <div class="layer-header">Core Management Layer</div>
+            <div class="layer-content">
+                <div class="core-container">
+                    <div class="core-title">TrackingManager (核心管理器)</div>
+                    <div class="core-modules">
+                        <div class="core-module">
+                            <div class="core-module-title">AutoTracker</div>
+                            <div class="core-module-subtitle">(自动绑定引擎)</div>
+                        </div>
+                        <div class="core-module">
+                            <div class="core-module-title">TrackingCollector</div>
+                            <div class="core-module-subtitle">(数据收集器)</div>
+                        </div>
+                        <div class="core-module">
+                            <div class="core-module-title">DOM Observer</div>
+                            <div class="core-module-subtitle">(变化监听)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Listeners Layer -->
+        <div class="layer event-layer">
+            <div class="layer-header">Event Listeners Layer</div>
+            <div class="layer-content">
+                <div class="module">
+                    <div class="module-title">ExposureListener</div>
+                    <div class="module-subtitle">(曝光监听)</div>
+                </div>
+                <div class="module">
+                    <div class="module-title">ClickListener</div>
+                    <div class="module-subtitle">(点击监听)</div>
+                </div>
+                <div class="module">
+                    <div class="module-title">HoverListener</div>
+                    <div class="module-subtitle">(悬停监听)</div>
+                </div>
+                <div class="module">
+                    <div class="module-title">MediaListener</div>
+                    <div class="module-subtitle">(媒体监听)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Browser APIs Layer -->
+        <div class="layer browser-layer">
+            <div class="layer-header">Browser APIs Layer</div>
+            <div class="layer-content">
+                <div class="module">
+                    <div class="module-title">IntersectionObserver</div>
+                    <div class="module-subtitle">(性能曝光检测)</div>
+                </div>
+                <div class="module">
+                    <div class="module-title">MutationObserver</div>
+                    <div class="module-subtitle">(DOM变化监听)</div>
+                </div>
+                <div class="module">
+                    <div class="module-title">DOM Events</div>
+                    <div class="module-subtitle">(事件捕获)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
